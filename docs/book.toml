@@ -6,3 +6,6 @@ src = "src"
 [output.html]
 # highlight.js has no Ochre grammar, so the book adds one.
 additional-js = ["theme/ochre-highlight.js"]
+# Where GitHub Pages serves the book, so the 404 page's links work.
+site-url = "/ochre/"
+git-repository-url = "https://github.com/xvanc/ochre"

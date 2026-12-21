@@ -61,8 +61,12 @@ flag and shows a freestanding example.
 
 ## Documentation
 
-The language reference starts at [docs/src/README.md](docs/src/README.md). To read it as a
-book, install mdBook and run:
+The language reference is online at <https://xvanc.github.io/ochre/>, and the compiler's
+internals, as rustdoc, at <https://xvanc.github.io/ochre/rustdoc/>. Both are rebuilt on
+every push to `main`.
+
+The reference's source starts at [docs/src/README.md](docs/src/README.md). To read it
+locally as a book, install mdBook and run:
 
 ```sh
 mdbook serve docs

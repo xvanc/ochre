@@ -21,7 +21,7 @@ pub fn P<T>(value: T) -> P<T> {
 /// A type. Types are values, so a type is just an expression that is evaluated at compile
 /// time. This alias only documents where one is expected.
 ///
-/// The syntax that only makes sense for types is in [`ExprKind`](crate::ast::ExprKind):
+/// The syntax that only makes sense for types is in [`ExprKind`]:
 /// `PtrTy`, `SliceTy`, `ArrayTy`, `DynTy`, `UnionTy` and `FnTy`. `&T` is parsed as `AddrOf`, and
 /// becomes a reference type when its operand evaluates to a type.
 pub type Ty = Expr;

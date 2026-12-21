@@ -495,7 +495,7 @@ impl<'a> TyCtxt<'a> {
     }
 
     /// Type-checks `inst`: a function instance, or code run while compiling that isn't a
-    /// function. See [`typeck`](crate::typeck).
+    /// function. See [`typeck`].
     pub fn typeck(&self, inst: &Instance, span: Span) -> Result<Rc<TypeckResults>, ErrorReported> {
         self.query(
             &self.typeck_cache,
@@ -515,7 +515,7 @@ impl<'a> TyCtxt<'a> {
 
     /// The MIR of `inst`: a function instance, specialised on all its arguments if it only
     /// runs while compiling, or code run while compiling that isn't a function, like a
-    /// global's initializer or a `const` block. See [`mir`](crate::mir).
+    /// global's initializer or a `const` block. See [`mir`].
     pub fn mir(&self, inst: &Instance, span: Span) -> Result<Rc<mir::Body>, ErrorReported> {
         self.query(&self.mir_cache, inst.clone(), QueryKind::Mir(inst.clone()), span, || {
             let results = self.typeck(inst, span)?;

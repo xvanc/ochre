@@ -1,0 +1,68 @@
+# Builds the language reference (mdBook) and the compiler's rustdoc, and serves them with
+# GitHub Pages: the book at the site's root, rustdoc under /rustdoc/.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time, and let a running one finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The compiler needs nightly, as rust-toolchain.toml says.
+      - name: Install Rust
+        run: rustup toolchain install nightly --profile minimal
+
+      - name: Install mdBook
+        uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook@0.5.4
+
+      - name: Build the book
+        run: mdbook build docs --dest-dir "$GITHUB_WORKSPACE/site"
+
+      # The compiler is a binary crate whose modules are private, so everything worth
+      # reading is a private item.
+      - name: Build rustdoc
+        run: cargo doc --manifest-path compiler/Cargo.toml --no-deps --document-private-items
+
+      - name: Put rustdoc in the site
+        run: |
+          cp -r compiler/target/doc site/rustdoc
+          cat > site/rustdoc/index.html <<'EOF'
+          <!DOCTYPE html>
+          <meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=ochrec/index.html">
+          <link rel="canonical" href="ochrec/index.html">
+          <a href="ochrec/index.html">ochrec</a>
+          EOF
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

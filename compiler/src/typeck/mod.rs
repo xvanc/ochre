@@ -119,8 +119,9 @@ pub struct TypeckResults {
     pub built: HashSet<ExprId>,
     /// Each `if` whose condition is known while checking (see
     /// [`FnCtxt::known_while_checking`]), and whether it's `true`: only that branch is
-    /// checked, and only it is in the MIR, as in Zig. So `if n == 0 { u8 } else { [2]Nested(n
-    /// - 1) }` ends, and `if ARCH == .x86_64 { .. }` can hold code only that target has.
+    /// checked, and only it is in the MIR, as in Zig. So
+    /// `if n == 0 { u8 } else { [2]Nested(n - 1) }` ends, and `if ARCH == .x86_64 { .. }` can
+    /// hold code only that target has.
     pub pruned: HashMap<ExprId, bool>,
     /// In a function that only runs while compiling, the [opaque types](TyKind::Opaque)
     /// whose value is taken as each expression starts to run: where a type position in it
