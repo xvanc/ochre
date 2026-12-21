@@ -1,0 +1,52 @@
+use @root.{
+    ops.{Try, FromResidual, Residual, ControlFlow}
+};
+
+pub enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+
+impl<T, E> Result<T, E> {
+    pub const Value: type = T;
+    pub const Error: type = E;
+
+    pub const fn unwrap(self): T {
+        if self is .Ok(value) {
+            value
+        } else {
+            todo(());
+        }
+    }
+}
+
+impl<T, E> Try for Result<T, E> {
+    const Output = T;
+    const Residual = Result.<!, E>;
+
+    fn from_output(output: Self.Output): Self {
+        .Ok(output)
+    }
+
+    fn branch(self): ControlFlow<Self.Residual, Self.Output> {
+        match self {
+            .Ok(output) => .Continue(output),
+            .Err(err) => .Break(.Err(err)),
+        }
+    }
+}
+
+impl<T, E> Residual<T> for Result<!, E> {
+    const TryType = Result.<T, E>;
+}
+
+impl<T, E, F> FromResidual<Result<!, E>> for Result<T, F>
+where
+    @includes(F, E) || @implements(F, From.<E>),
+{
+    fn from_residual(residual: Result<!, E>): Self {
+        match residual {
+            .Err(err) => if @includes(F, E) { .Err(err) } else { .Err(F.from(err)) },
+        }
+    }
+}

@@ -1,0 +1,20 @@
+
+impl char {
+    pub fn len_utf8(self): usize {
+        todo("char.len_utf()");
+    }
+
+    pub fn is_whitespace(self): bool {
+        todo("char.is_whitespace()");
+    }
+
+    pub fn is_ascii_digit(self): bool {
+        '0' <= self && self <= '9'
+    }
+
+    pub fn is_ascii_hexdigit(self): bool {
+        self.is_ascii_digit()
+            || 'a' <= self && self <= 'f'
+            || 'A' <= self && self <= 'F'
+    }
+}

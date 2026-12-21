@@ -1,0 +1,63 @@
+
+use core.cmp.{Eq, Ordering, Ord, PartialEq, PartialOrd};
+
+impl<const N: u16> PartialEq for @unsigned_int(N) {
+    fn eq(&self, other: &Self): bool {
+        *self == *other
+    }
+
+    fn ne(&self, other: &Self): bool {
+        *self != *other
+    }
+}
+
+impl<const N: u16> Eq for @unsigned_int(N) { }
+
+impl PartialEq for usize {
+    fn eq(&self, other: &Self): bool {
+        *self == *other
+    }
+
+    fn ne(&self, other: &Self): bool {
+        *self != *other
+    }
+}
+
+impl Eq for usize { }
+
+
+impl<const N: u16> PartialOrd for @unsigned_int(N) {
+    fn partial_cmp(&self, other: &Self): Option<Ordering> {
+        if *self < *other {
+            .Some(.Less)
+        } else if *self > *other {
+            .Some(.Greater)
+        } else {
+            .Some(.Equal)
+        }
+    }
+}
+
+impl<const N: u16> Ord for @unsigned_int(N) {
+    fn cmp(&self, other: &Self): Ordering {
+        self.partial_cmp(other).unwrap()
+    }
+}
+
+impl PartialOrd for usize {
+    fn partial_cmp(&self, other: &Self): Option<Ordering> {
+        if *self < *other {
+            .Some(.Less)
+        } else if *self > *other {
+            .Some(.Greater)
+        } else {
+            .Some(.Equal)
+        }
+    }
+}
+
+impl Ord for usize {
+    fn cmp(&self, other: &Self): Ordering {
+        self.partial_cmp(other).unwrap()
+    }
+}

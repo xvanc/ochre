@@ -1,0 +1,188 @@
+// Traits the language's syntax uses.
+
+mod control_flow;
+
+pub use control_flow.ControlFlow;
+
+// `*x` on a struct or enum is `*x.deref()`, and its fields and methods are found through
+// it: with `impl Deref for Spanned<T>`, `s.len()` is `s.deref().len()`. Where what it
+// leads to is changed, `deref_mut` is called instead.
+#[lang(deref)]
+pub trait Deref {
+    const Target: type;
+
+    fn deref(&self): &Self.Target;
+}
+
+#[lang(deref_mut)]
+pub trait DerefMut: Deref {
+    fn deref_mut(&mut self): &mut Self.Target;
+}
+
+// Runs when a value goes away: at the end of the scope that owns it, or when it's
+// assigned over. A value that has been moved somewhere else is dropped there instead.
+#[lang(drop)]
+pub trait Drop {
+    fn drop(&mut self);
+}
+
+// The operators. `a + b` on a struct or enum `a` is `a.add(b)`, and `a += b` is
+// `a.add_assign(b)`. The compiler implements these itself for the builtin types that have
+// the operator, with `Rhs` and `Output` the type itself: arithmetic for numbers, `-` for
+// signed integers and floats, `!` and the bitwise operators for integers and `bool`, and
+// shifts for integers, by any integer type.
+
+#[lang(add)]
+pub trait Add<Rhs = Self> {
+    const Output: type;
+
+    fn add(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(sub)]
+pub trait Sub<Rhs = Self> {
+    const Output: type;
+
+    fn sub(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(mul)]
+pub trait Mul<Rhs = Self> {
+    const Output: type;
+
+    fn mul(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(div)]
+pub trait Div<Rhs = Self> {
+    const Output: type;
+
+    fn div(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(rem)]
+pub trait Rem<Rhs = Self> {
+    const Output: type;
+
+    fn rem(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(bitand)]
+pub trait BitAnd<Rhs = Self> {
+    const Output: type;
+
+    fn bitand(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(bitor)]
+pub trait BitOr<Rhs = Self> {
+    const Output: type;
+
+    fn bitor(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(bitxor)]
+pub trait BitXor<Rhs = Self> {
+    const Output: type;
+
+    fn bitxor(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(shl)]
+pub trait Shl<Rhs = Self> {
+    const Output: type;
+
+    fn shl(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(shr)]
+pub trait Shr<Rhs = Self> {
+    const Output: type;
+
+    fn shr(self, rhs: Rhs): Self.Output;
+}
+
+#[lang(neg)]
+pub trait Neg {
+    const Output: type;
+
+    fn neg(self): Self.Output;
+}
+
+#[lang(not)]
+pub trait Not {
+    const Output: type;
+
+    fn not(self): Self.Output;
+}
+
+#[lang(add_assign)]
+pub trait AddAssign<Rhs = Self> {
+    fn add_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(sub_assign)]
+pub trait SubAssign<Rhs = Self> {
+    fn sub_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(mul_assign)]
+pub trait MulAssign<Rhs = Self> {
+    fn mul_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(div_assign)]
+pub trait DivAssign<Rhs = Self> {
+    fn div_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(rem_assign)]
+pub trait RemAssign<Rhs = Self> {
+    fn rem_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(bitand_assign)]
+pub trait BitAndAssign<Rhs = Self> {
+    fn bitand_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(bitor_assign)]
+pub trait BitOrAssign<Rhs = Self> {
+    fn bitor_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(bitxor_assign)]
+pub trait BitXorAssign<Rhs = Self> {
+    fn bitxor_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(shl_assign)]
+pub trait ShlAssign<Rhs = Self> {
+    fn shl_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(shr_assign)]
+pub trait ShrAssign<Rhs = Self> {
+    fn shr_assign(&mut self, rhs: Rhs);
+}
+
+#[lang(from_residual)]
+pub trait FromResidual<R = Self.Residual> {
+    fn from_residual(residual: R): Self;
+}
+
+pub trait Residual<O> {
+    const TryType: type
+    where
+        TryType: Try<Output = O, Residual = Self>;
+}
+
+#[lang(try)]
+pub trait Try: FromResidual {
+    const Output: type;
+    const Residual: type;
+
+    fn from_output(output: Self.Output): Self;
+
+    fn branch(self): ControlFlow<Self.Residual, Self.Output>;
+}

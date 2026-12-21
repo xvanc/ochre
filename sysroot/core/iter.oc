@@ -1,0 +1,6 @@
+
+pub trait Iterator {
+    const Item: type;
+
+    fn next(&mut self): Option.<Self.Item>;
+}

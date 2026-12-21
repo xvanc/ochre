@@ -1,0 +1,64 @@
+
+#[lang(partial_eq)]
+pub trait PartialEq<Rhs = Self> {
+    fn eq(&self, other: &Rhs): bool;
+
+    fn ne(&self, other: &Rhs): bool {
+        !self.eq(other)
+    }
+}
+
+pub trait Eq: PartialEq<Self> { }
+
+pub enum Ordering: i8 {
+    Less = -1,
+    Equal = 0,
+    Greater = 1,
+}
+
+impl Ordering {
+    pub const fn is_eq(self): bool { self is .Equal }
+    pub const fn is_ne(self): bool { !self.is_eq() }
+    pub const fn is_lt(self): bool { self is .Less }
+    pub const fn is_le(self): bool { self is .Less | .Equal }
+    pub const fn is_gt(self): bool { self is .Greater }
+    pub const fn is_ge(self): bool { self is .Greater | .Equal }
+}
+
+pub trait PartialOrd<Rhs = Self>: PartialEq<Rhs> {
+    fn partial_cmp(&self, other: &Rhs): Option<Ordering>;
+
+    fn lt(&self, other: &Rhs): bool {
+        self.partial_cmp(other) is .Some(ord) && ord.is_lt()
+    }
+
+    fn le(&self, other: &Rhs): bool {
+        self.partial_cmp(other) is .Some(ord) && ord.is_le()
+    }
+
+    fn gt(&self, other: &Rhs): bool {
+        self.partial_cmp(other) is .Some(ord) && ord.is_gt()
+    }
+
+    fn ge(&self, other: &Rhs): bool {
+        self.partial_cmp(other) is .Some(ord) && ord.is_ge()
+    }
+}
+
+pub trait Ord: Eq + PartialOrd<Self> {
+    fn cmp(&self, other: &Self): Ordering;
+
+    fn max(self, other: Self): Self {
+        match self.cmp(&other) {
+            .Greater | .Equal => self,
+            .Less => other
+        }
+    }
+
+    fn min(self, other: Self): Self {
+        match self.cmp(&other) {
+            .Less | .Equal => self,
+            .Greater => other
+        }
+    }
+}

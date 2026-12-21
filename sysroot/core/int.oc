@@ -1,0 +1,9 @@
+
+impl<const N: u16> @unsigned_int(N) {
+    pub const BITS: u16 = N;
+    pub const MAX: Self = !(0 as Self);
+}
+
+// impl u32 {
+//     pub const MAX: u32 = 0xffffffff;
+// }

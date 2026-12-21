@@ -1,0 +1,34 @@
+// Pointer arithmetic, as methods rather than operators so that each says what it means:
+// `add` and `sub` count elements, `byte_add` and `byte_sub` bytes, `offset` elements either
+// way, and `p.offset_from(q)` is how many elements `q` is before `p`.
+//
+// While compiling, a pointer into a variable must stay within it (or just past its end).
+
+impl<T> *T {
+    pub fn add(self, count: usize): Self { @ptr_offset(self, (count * @sizeof(T)) as isize) }
+    pub fn sub(self, count: usize): Self { @ptr_offset(self, -((count * @sizeof(T)) as isize)) }
+    pub fn offset(self, count: isize): Self { @ptr_offset(self, count * @sizeof(T) as isize) }
+    pub fn byte_add(self, count: usize): Self { @ptr_offset(self, count as isize) }
+    pub fn byte_sub(self, count: usize): Self { @ptr_offset(self, -(count as isize)) }
+    pub fn offset_from(self, origin: Self): isize { elements_between(@ptr_diff(self, origin), @sizeof(T)) }
+}
+
+impl<T> *mut T {
+    pub fn add(self, count: usize): Self { @ptr_offset(self, (count * @sizeof(T)) as isize) }
+    pub fn sub(self, count: usize): Self { @ptr_offset(self, -((count * @sizeof(T)) as isize)) }
+    pub fn offset(self, count: isize): Self { @ptr_offset(self, count * @sizeof(T) as isize) }
+    pub fn byte_add(self, count: usize): Self { @ptr_offset(self, count as isize) }
+    pub fn byte_sub(self, count: usize): Self { @ptr_offset(self, -(count as isize)) }
+    pub fn offset_from(self, origin: Self): isize { elements_between(@ptr_diff(self, origin), @sizeof(T)) }
+}
+
+// How many `size`-byte elements `bytes` is.
+fn elements_between(bytes: isize, size: usize): isize {
+    if size == 0 {
+        @compile_error("`offset_from` can't measure in zero-sized elements")
+    }
+    if bytes % size as isize != 0 {
+        @compile_error("the pointers aren't a whole number of elements apart")
+    }
+    bytes / size as isize
+}

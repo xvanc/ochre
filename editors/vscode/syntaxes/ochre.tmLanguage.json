@@ -1,0 +1,261 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ochre",
+  "scopeName": "source.ochre",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#attributes" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#labels" },
+    { "include": "#numbers" },
+    { "include": "#builtins" },
+    { "include": "#definitions" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#calls" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.ochre",
+          "match": "//.*$"
+        },
+        { "include": "#block-comment" }
+      ]
+    },
+    "block-comment": {
+      "comment": "Block comments nest, as in the lexer.",
+      "name": "comment.block.ochre",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [{ "include": "#block-comment" }]
+    },
+    "attributes": {
+      "name": "meta.attribute.ochre",
+      "begin": "#\\[",
+      "end": "\\]",
+      "beginCaptures": { "0": { "name": "punctuation.definition.attribute.ochre" } },
+      "endCaptures": { "0": { "name": "punctuation.definition.attribute.ochre" } },
+      "patterns": [
+        {
+          "match": "(?<=#\\[)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "entity.name.function.attribute.ochre" } }
+        },
+        { "include": "#attribute-brackets" },
+        { "include": "$self" }
+      ]
+    },
+    "attribute-brackets": {
+      "comment": "Brackets inside an attribute, so `#[align(@sizeof([4]u8))]` ends at the right `]`.",
+      "begin": "\\[",
+      "end": "\\]",
+      "patterns": [{ "include": "#attribute-brackets" }, { "include": "$self" }]
+    },
+    "escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.ochre",
+          "match": "\\\\(x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f_]*\\}|[nrt0\\\\'\"])"
+        },
+        {
+          "name": "invalid.illegal.escape.ochre",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.ochre",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [{ "include": "#escapes" }]
+    },
+    "chars": {
+      "name": "string.quoted.single.ochre",
+      "match": "'([^'\\\\\\n]|\\\\(x[0-9A-Fa-f]{2}|u\\{[0-9A-Fa-f_]*\\}|.))'",
+      "captures": { "2": { "name": "constant.character.escape.ochre" } }
+    },
+    "labels": {
+      "name": "entity.name.label.ochre",
+      "match": "'[A-Za-z_][A-Za-z0-9_]*"
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "comment": "Hex floats need their `p` exponent: `0x1.8p3`.",
+          "name": "constant.numeric.float.hexadecimal.ochre",
+          "match": "\\b0[xX][0-9A-Fa-f_]*(\\.[0-9A-Fa-f_]*)?[pP][+-]?[0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.hexadecimal.ochre",
+          "match": "\\b0[xX][0-9A-Fa-f_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.octal.ochre",
+          "match": "\\b0[oO][0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.binary.ochre",
+          "match": "\\b0[bB][0-9_]+\\b"
+        },
+        {
+          "comment": "A float needs a digit after its `.`, so `0..10` is a range and `t.0` a field.",
+          "name": "constant.numeric.float.ochre",
+          "match": "\\b[0-9][0-9_]*(\\.[0-9][0-9_]*([eE][+-]?[0-9_]+)?|[eE][+-]?[0-9_]+)\\b"
+        },
+        {
+          "name": "constant.numeric.integer.decimal.ochre",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "comment": "Path heads: `@root.a`, `use @super.b`.",
+          "name": "variable.language.path.ochre",
+          "match": "@(root|super)\\b"
+        },
+        {
+          "name": "support.function.builtin.ochre",
+          "match": "@[A-Za-z_][A-Za-z0-9_]*"
+        }
+      ]
+    },
+    "definitions": {
+      "patterns": [
+        {
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.function.ochre" },
+            "2": { "name": "entity.name.function.ochre" }
+          }
+        },
+        {
+          "match": "\\b(struct|enum|trait)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.type.ochre" },
+            "2": { "name": "entity.name.type.ochre" }
+          }
+        },
+        {
+          "match": "\\b(mod)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.module.ochre" },
+            "2": { "name": "entity.name.namespace.ochre" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.ochre",
+          "match": "\\b(if|else|while|loop|for|in|match|break|continue|return)\\b"
+        },
+        {
+          "name": "keyword.operator.word.ochre",
+          "match": "\\b(as|is)\\b"
+        },
+        {
+          "comment": "`keyword.declaration`, not `storage.type`: many themes give `storage.type` the colour of types.",
+          "name": "keyword.declaration.ochre",
+          "match": "\\b(fn|let|struct|enum|trait|impl|mod|dyn|extern|where|@(root|super))\\b"
+        },
+        {
+          "name": "keyword.other.use.ochre",
+          "match": "\\buse\\b"
+        },
+        {
+          "name": "storage.modifier.ochre",
+          "match": "\\b(pub|mut|const)\\b"
+        },
+        {
+          "name": "constant.language.boolean.ochre",
+          "match": "\\b(true|false)\\b"
+        },
+        {
+          "name": "variable.language.self.ochre",
+          "match": "\\bself\\b"
+        },
+        {
+          "name": "entity.name.type.self.ochre",
+          "match": "\\bSelf\\b"
+        },
+        {
+          "name": "variable.language.wildcard.ochre",
+          "match": "\\b_\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.ochre",
+          "match": "\\b(bool|char|str|type|usize|isize|[ui][1-9][0-9]*|f(16|32|64|128))\\b"
+        },
+        {
+          "comment": "`MAX_LEN`: two or more capitals, so `T` and `N` read as types.",
+          "name": "constant.other.ochre",
+          "match": "\\b[A-Z][A-Z0-9_]*[A-Z0-9]\\b"
+        },
+        {
+          "name": "entity.name.type.ochre",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "calls": {
+      "comment": "`f(..)` and `f.<..>(..)`.",
+      "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(?=\\(|\\.<)",
+      "captures": { "1": { "name": "entity.name.function.call.ochre" } }
+    },
+    "operators": {
+      "patterns": [
+        {
+          "comment": "`p->*`, `p->f`, and `e.*`.",
+          "name": "keyword.operator.deref.ochre",
+          "match": "->\\*?|\\.\\*"
+        },
+        {
+          "name": "keyword.operator.range.ochre",
+          "match": "\\.\\.=?"
+        },
+        {
+          "name": "keyword.operator.generic.ochre",
+          "match": "\\.<"
+        },
+        {
+          "name": "keyword.operator.logical.ochre",
+          "match": "&&|\\|\\||!(?!=)"
+        },
+        {
+          "name": "keyword.operator.arrow.ochre",
+          "match": "=>"
+        },
+        {
+          "comment": "Before comparisons, so `<<=` isn't `<` then `<=`.",
+          "name": "keyword.operator.assignment.ochre",
+          "match": "(\\+|-|\\*|/|%|&|\\||\\^|<<|>>)?=(?!=)"
+        },
+        {
+          "name": "keyword.operator.comparison.ochre",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.ochre",
+          "match": "<<|>>|[-+*/%&|^~]"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.separator.ochre", "match": "[,;:]" },
+        { "name": "punctuation.accessor.ochre", "match": "\\." }
+      ]
+    }
+  }
+}

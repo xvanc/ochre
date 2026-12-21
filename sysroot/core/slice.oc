@@ -1,0 +1,16 @@
+// Arrays, slices, and `str`.
+
+impl<T, const N: usize> [N]T {
+    // An array's length is in its type.
+    pub fn len(&self): usize { N }
+}
+
+impl<T> []T {
+    // A slice's length is in the reference to it.
+    pub fn len(&self): usize { @metadata(self) }
+}
+
+impl str {
+    // The length in bytes.
+    pub fn len(&self): usize { @metadata(self) }
+}

@@ -1,0 +1,8 @@
+// Traits that say something about a type rather than give it methods.
+
+// Values of the type are copied when used, rather than moved: the original stays usable.
+// Builtin types are `Copy` (integers, floats, `bool`, `char`, references, pointers, and arrays
+// and tuples of `Copy` values); a struct or enum is if it says so, which it may if all its
+// fields are `Copy` and it has no `Drop` impl.
+#[lang(copy)]
+pub trait Copy {}

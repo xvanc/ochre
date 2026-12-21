@@ -1,0 +1,34 @@
+
+// What `@downcast` and `@dyn_cast` give.
+#[lang(option)]
+pub enum Option<T> {
+    Some(T),
+    None,
+}
+
+impl<T> Option.<T> {
+    pub fn is_some(&self): bool {
+        match self {
+            .Some(_) => true,
+            .None => false,
+        }
+    }
+
+    pub fn is_none(&self): bool {
+        !self.is_some()
+    }
+
+    pub fn unwrap_or(self, or: T): T {
+        match self {
+            .Some(x) => x,
+            .None => or,
+        }
+    }
+
+    pub fn unwrap(self): T {
+        match self {
+            .Some(x) => x,
+            .None => todo("Option.unwrap()"),
+        }
+    }
+}

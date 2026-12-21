@@ -1,0 +1,29 @@
+{
+  "name": "ochre",
+  "displayName": "ochre",
+  "description": "Syntax highlighting for the Ochre language",
+  "version": "0.1.0",
+  "publisher": "ochre-lang",
+  "license": "BSD-3-Clause",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ochre",
+        "aliases": ["ochre"],
+        "extensions": [".oc"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ochre",
+        "scopeName": "source.ochre",
+        "path": "./syntaxes/ochre.tmLanguage.json"
+      }
+    ]
+  }
+}

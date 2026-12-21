@@ -1,0 +1,80 @@
+
+pub trait From<T> {
+    fn from(value: T): Self;
+}
+
+impl<T> From<T> for T {
+    fn from(value: T): T { value }
+}
+
+pub trait TryFrom<T> {
+    const Error: type;
+
+    fn try_from(value: T): Result<Self, Self.Error>;
+}
+
+impl<T> TryFrom<T> for T {
+    const Error: type = !;
+
+    fn try_from(value: T): Result<T, !> {
+        .Ok(value)
+    }
+}
+
+pub enum TryFromIntError {
+    Overflow,
+}
+
+impl<const FROM: u16, const TO: u16> TryFrom<@unsigned_int(FROM)> for @unsigned_int(TO)
+where
+    FROM != TO,  // Would conflict with `impl<T> TryFrom<T> for T`.
+{
+    const Error = TryFromIntError;
+
+    fn try_from(value: @unsigned_int(FROM)): Result<Self, Self.Error> {
+        if FROM <= TO || value <= Self.MAX as @unsigned_int(FROM) {
+            .Ok(value as Self)
+        } else {
+            .Err(.Overflow)
+        }
+    }
+}
+
+impl<const BITS: u16> TryFrom<usize> for @unsigned_int(BITS) {
+    const Error = TryFromIntError;
+
+    fn try_from(value: usize): Result<Self, Self.Error> {
+        if BITS >= (@sizeof(usize) as u16 * 8) {
+            .Ok(value as Self)
+        } else {
+            .Err(.Overflow)
+        }
+    }
+}
+
+impl<const FROM: u16, const TO: u16> TryFrom<@signed_int(FROM)> for @signed_int(TO)
+where
+    FROM != TO,  // Would conflict with `impl<T> TryFrom<T> for T`.
+{
+    const Error = TryFromIntError;
+
+    fn try_from(value: @signed_int(FROM)): Result<Self, Self.Error> {
+        if FROM <= TO {
+            .Ok(value as Self)
+        } else {
+            .Err(.Overflow)
+        }
+    }
+}
+
+impl<const BITS: u16> TryFrom<isize> for @signed_int(BITS) {
+    const Error = TryFromIntError;
+
+    fn try_from(value: isize): Result<Self, Self.Error> {
+        if BITS >= (@sizeof(isize) as u16 * 8) {
+            .Ok(value as Self)
+        } else {
+            .Err(.Overflow)
+        }
+    }
+}

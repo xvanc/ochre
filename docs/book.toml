@@ -1,0 +1,8 @@
+[book]
+title = "The Ochre Language Reference"
+language = "en"
+src = "src"
+
+[output.html]
+# highlight.js has no Ochre grammar, so the book adds one.
+additional-js = ["theme/ochre-highlight.js"]

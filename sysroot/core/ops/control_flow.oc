@@ -1,0 +1,34 @@
+use @super.{Try, FromResidual, Residual};
+
+pub enum ControlFlow<B, C = ()> {
+    Continue(C),
+    Break(B),
+}
+
+impl<B, C> Try for ControlFlow<B, C> {
+    const Output = C;
+    const Residual = ControlFlow.<B, !>;
+
+    fn from_output(output: C): Self {
+        .Continue(output)
+    }
+
+    fn branch(self): ControlFlow<.Residual, .Output> {
+        match self {
+            .Continue(c) => .Continue(c),
+            .Break(b) => .Break(.Break(b)),
+        }
+    }
+}
+
+impl<B, C> FromResidual<ControlFlow<B, !>> for ControlFlow<B, C> {
+    fn from_residual(residual: ControlFlow<B, !>): Self {
+        match residual {
+            .Break(b) => .Break(b),
+        }
+    }
+}
+
+impl<B, C> Residual<C> for ControlFlow<B, C> {
+    const TryType = ControlFlow.<B, C>;
+}

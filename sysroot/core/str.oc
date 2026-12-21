@@ -1,0 +1,24 @@
+
+
+pub struct Chars {
+    bytes: &[]u8,
+}
+
+impl Iterator for Chars {
+    const Item: type = char;
+
+    fn next(&mut self): Option.<Self.Item> {
+        .None
+    }
+}
+
+impl str {
+    pub fn as_bytes(&self): &[]u8 {
+        // `str` is just a fancy `[]u8`.
+        self as &[]u8
+    }
+
+    pub fn chars(&self): Chars {
+        Chars { bytes: self.as_bytes() }
+    }
+}

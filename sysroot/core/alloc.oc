@@ -1,0 +1,26 @@
+
+pub struct OutOfMemory;
+
+pub struct Layout {
+    pub size: usize,
+    pub align: usize,
+    _private: (), // users can't construct this themselves
+}
+
+impl Layout {
+    pub const fn from_size_align(size: usize, align: usize): Layout {
+        Self {
+            size,
+            align,
+            _private: (),
+        }
+    }
+
+    pub const fn new<T>(): Layout {
+        Self {
+            size: @sizeof(T),
+            align: @alignof(T),
+            _private: (),
+        }
+    }
+}

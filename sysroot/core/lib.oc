@@ -1,0 +1,40 @@
+// `core`: what every Ochre program can count on, written in Ochre. Its methods for the
+// builtin types are built on the compiler's intrinsics (`@metadata`, `@ptr_offset`,
+// `@ptr_diff`); only `core` may add methods to builtin types.
+
+// The public items of `prelude` are in scope everywhere, behind every other name.
+pub mod prelude {
+    pub use @root.convert.From;
+    pub use @root.iter.Iterator;
+    pub use @root.marker.Copy;
+    pub use @root.ops.Drop;
+    pub use @root.option.Option;
+    pub use @root.result.Result;
+
+    pub fn todo<T>(msg: T): ! {
+        if @is_constant(msg) {
+            if T == &str {
+                @compile_error(msg);
+            } else {
+                @compile_error("todo");
+            }
+        } else {
+            @compile_error("todo: runtime panics");
+        }
+    }
+}
+
+pub mod alloc;
+pub mod char;
+pub mod cmp;
+pub mod convert;
+pub mod iter;
+pub mod int;
+pub mod marker;
+pub mod num;
+pub mod ops;
+pub mod option;
+pub mod ptr;
+pub mod slice;
+pub mod str;
+pub mod result;
